@@ -1,5 +1,4 @@
 import os
-import ast
 from radon.complexity import cc_visit
 from radon.metrics import mi_visit, h_visit
 from radon.raw import analyze
@@ -20,13 +19,12 @@ class ComplexityAnalyzer:
         with open(file_path, 'r') as file:
             content = file.read()
             lines = content.splitlines()
-            tree = ast.parse(content, filename=file_path)
 
             # Radon Metrics
             raw_metrics = analyze(content)
-            complexity_metrics = cc_visit(tree)
-            maintainability_metrics = mi_visit(tree)
-            halstead_metrics = h_visit(tree)
+            complexity_metrics = cc_visit(content)
+            maintainability_metrics = mi_visit(content, multi=True)
+            halstead_metrics = h_visit(content)
 
             self.report.append({
                 'file': file_path,
@@ -45,8 +43,7 @@ class ComplexityAnalyzer:
             for item in file_report['complexity']:
                 print(f"  {item}")
             print("Maintainability Index:")
-            for item in file_report['maintainability']:
-                print(f"  {item}")
+            print(f"  {file_report['maintainability']}")
             print("Halstead Metrics:")
             for item in file_report['halstead']:
                 print(f"  {item}")
@@ -55,7 +52,7 @@ class ComplexityAnalyzer:
             print("-" * 80)
 
 if __name__ == "__main__":
-    project_path = 'path/to/your/project'
+    project_path = os.path.dirname(os.path.abspath(__file__))
     analyzer = ComplexityAnalyzer(project_path)
     analyzer.analyze()
     analyzer.generate_report()
